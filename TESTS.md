@@ -29,4 +29,4 @@ Worker integration tests use isolated in-memory SQLite with the production migra
 
 Use the example to produce two report lines, edit the first workload, reload, and confirm the edit survives. Calculate, create the public link, and open it in an incognito window. Check the social-image URL returns a 1,200 × 630 PNG. Try manual entry in the local preview, then check a mixed workload with missing estimates on a deployment with the Workers AI binding. Use a verified sender and a test address to confirm the email reaches the inbox. Verify hosted Lighthouse separately from local measurements.
 
-The temporary deployment passed the anonymous report and PNG checks and saved a synthetic lead in D1. Live intake and inbox delivery remain unverified. See [DEVLOG](DEVLOG.md) for the deployed mobile Lighthouse measurements.
+The temporary deployment passed the anonymous report and PNG checks, saved a synthetic lead in D1, and extracted two real-shaped workload lines through Workers AI Free. Transactional inbox delivery still needs a verified sender. See [DEVLOG](DEVLOG.md) for the deployed mobile Lighthouse measurements.

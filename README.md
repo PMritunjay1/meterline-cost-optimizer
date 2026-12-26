@@ -14,7 +14,7 @@ Mobile Lighthouse on the temporary deployment reported median scores of 98 Perfo
 |---|---|---|
 | [![Landing and example estimate](docs/screenshots/landing.png)](docs/screenshots/landing.png) | [![Two editable workload lines](docs/screenshots/workload.png)](docs/screenshots/workload.png) | [![Itemized savings and model comparison](docs/screenshots/results.png)](docs/screenshots/results.png) |
 
-[Model comparison](docs/screenshots/comparison.png) · [Public report](docs/screenshots/shared-report.png) · [Mobile landing](docs/screenshots/mobile.png)
+[Live AI intake review](docs/screenshots/intake-reviewed.png) · [Model comparison](docs/screenshots/comparison.png) · [Public report](docs/screenshots/shared-report.png) · [Mobile landing](docs/screenshots/mobile.png)
 
 ## Quick start
 

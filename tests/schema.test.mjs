@@ -10,7 +10,7 @@ test('accepts a valid workload with review markers', () => {
   assert.deepEqual(parseIntake(result()), result().lines);
 });
 test('rejects unsupported model IDs, string numbers and out-of-range shares', () => {
-  for (const invalid of [{model:'unknown'}, {requests:'20000'}, {batch:101}, {input:1.5}]) {
+  for (const invalid of [{model:'unknown'}, {requests:'20000'}, {requests:0}, {batch:101}, {input:1.5}]) {
     assert.equal(parseIntake(result(invalid)), null);
   }
 });

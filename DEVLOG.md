@@ -14,3 +14,4 @@
 - After the no-paid-API constraint was confirmed, replaced OpenAI's API-key path with Cloudflare Workers AI on the Free plan. The app reserves at most 12 model attempts per UTC day. The initial temporary Worker accepted the binding but returned the manual fallback on an actual extraction request.
 - Added Brevo Free as a verified-mailbox option for transactional delivery. The original Resend Free path remains available for a verified domain.
 - Scheduled a local readiness run for December 27 at 7:30 PM IST to check the public repo, CI, distinct commit dates, and deployment. The run only checks status.
+- Diagnosed the live AI fallback with a synthetic request. Workers AI returned a schema-valid empty array. Requiring at least one line and adding a representative example produced two correct, reviewable lines from a mixed ticket-tagging and support-chat description. Intake passed on the temporary Free Worker with no external AI API key.
