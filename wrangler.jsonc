@@ -3,6 +3,7 @@
   "name": "meterline-token-audit",
   "main": "src/worker.ts",
   "compatibility_date": "2026-01-15",
+  "ai": { "binding": "AI" },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

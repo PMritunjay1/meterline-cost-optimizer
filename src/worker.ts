@@ -1,7 +1,10 @@
 import { audit } from './engine.ts';
 import type { Report } from './engine.ts';
 import { extract, maxDailyCalls } from './intake.ts';
+import type { IntakeBinding } from './intake.ts';
 import { reportCard } from './card.ts';
+import { emailProvider, sendReportEmail } from './email.ts';
+import type { EmailSettings } from './email.ts';
 import { maxDescription, parseWorkload, record } from './schema.ts';
 import { escapeHtml, money } from './view.ts';
 
@@ -11,10 +14,11 @@ type Statement = {
   first<T>(): Promise<T | null>;
   run(): Promise<unknown>;
 };
-export type Env = {
+export type Env = EmailSettings & {
   DB: { prepare(sql: string): Statement };
   ASSETS: { fetch(request: Request): Promise<Response> };
-  OPENAI_API_KEY?: string; RESEND_API_KEY?: string; RESEND_FROM?: string; METERLINE_BOOKING_URL?: string;
+  AI?: IntakeBinding;
+  METERLINE_BOOKING_URL?: string;
 };
 
 const reportId = /^[a-f0-9-]{36}$/;
@@ -114,17 +118,10 @@ async function lead(request: Request, env: Env, url: URL) {
   ).bind(id, email, company, role, band, Number(alerts), Number(call), Date.now()).first<{ email_sent: number }>();
   const link = new URL('/r/' + id, url).href;
   if (row?.email_sent) return json({ saved: true, emailed: true, link });
-  if (!env.RESEND_API_KEY || !env.RESEND_FROM) return json({ saved: true, emailed: false, link });
+  const provider = emailProvider(env);
+  if (!provider) return json({ saved: true, emailed: false, link });
   try {
-    const idempotency = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id + '/' + email));
-    const key = [...new Uint8Array(idempotency)].map(byte => byte.toString(16).padStart(2,'0')).join('');
-    const sent = await fetch('https://api.resend.com/emails', {
-      method: 'POST', headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json', 'Idempotency-Key': 'report/' + key },
-      body: JSON.stringify({ from: env.RESEND_FROM, to: [email], subject: 'Your Meterline Audit report',
-        text: 'Your workload report is ready: ' + link + '\n\nAnyone with this link can view the workload volumes and cost estimates. Your contact details stay private.' }),
-      signal: AbortSignal.timeout(7000),
-    });
-    if (sent.ok) {
+    if (await sendReportEmail(provider, id, email, link)) {
       await env.DB.prepare('UPDATE leads SET email_sent=1 WHERE report_id=? AND email=?').bind(id, email).run();
       return json({ saved: true, emailed: true, link });
     }
@@ -165,13 +162,20 @@ export default {
           const data = await body(request, 16_000);
           const description = record(data) && typeof data.description === 'string' ? data.description.trim() : '';
           if (description.length < 12 || description.length > maxDescription) return error('Describe a workload in 12–3,000 characters.');
-          if (!env.OPENAI_API_KEY) return error('AI intake is unavailable here. Use the manual fields below.', 503);
+          if (!env.AI) return error('AI intake is unavailable here. Use the manual fields below.', 503);
           if (!await reserve(env, 'intake/' + await ipKey(request), 3600, 4)) return error('AI intake is rate-limited. Use the manual fields below.', 429);
           if (!await reserve(env, 'intake/global', 86400, maxDailyCalls)) return error('Today’s AI allowance is used. Manual entry still works.', 429);
           try {
-            const lines = await extract(description, env.OPENAI_API_KEY);
+            const lines = await extract(description, env.AI);
             if (lines) return json({ lines });
-          } catch {
+          } catch (cause) {
+            const name = cause instanceof Error ? cause.name : 'UnknownError';
+            const message = cause instanceof Error ? cause.message : '';
+            const category = /authoriz|permission|entitl|not enabled|not allowed/i.test(message) ? 'access'
+              : /quota|limit|neurons/i.test(message) ? 'quota'
+                : /schema|json mode/i.test(message) ? 'schema'
+                  : /timed out/i.test(message) ? 'timeout' : 'other';
+            console.info('Workers AI intake failed', { name, category });
             // No retries, so a failed or timed-out call cannot spend another reservation.
           }
           return error('AI could not read this workload. Enter the details below to continue.', 502);
@@ -191,7 +195,10 @@ export default {
         if (path === '/api/leads') return await lead(request, env, url);
       }
       if (request.method === 'GET') {
-        if (path === '/api/config') return json({ booking: booking(env) });
+        if (path === '/api/config') return json({
+          booking: booking(env), intakeConfigured: Boolean(env.AI),
+          emailConfigured: Boolean(emailProvider(env)),
+        });
         const match = path.match(/^\/(api\/reports|r|og)\/([^/]+)$/);
         if (match) {
           const id = match[2].replace(/\.png$/, '');

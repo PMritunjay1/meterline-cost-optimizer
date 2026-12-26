@@ -1,6 +1,9 @@
-# Optional: without these keys, the manual calculator and sharing still work.
-# OPENAI_API_KEY=
+# Workers AI uses the Wrangler binding and does not need an API key.
+# The local Node preview has no Cloudflare AI binding. Manual entry and sharing still work.
 # RESEND_API_KEY=
 # RESEND_FROM=Meterline Audit <reports@example.com>
+# Alternative when using a single verified mailbox:
+# BREVO_API_KEY=
+# BREVO_FROM_EMAIL=reports@example.com
 # Optional: book a call directly instead of capturing a request for follow-up.
 # METERLINE_BOOKING_URL=https://your-booking-page.example/
