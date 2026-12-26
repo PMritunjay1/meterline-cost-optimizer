@@ -8,7 +8,10 @@ Rates are global paid API text prices in USD per 1M tokens. Figures include bill
 - GPT-6.2 Sol: input $2 / output $10 / cache write $2.50 / cache read $0.10; over 272,000 input tokens $4 / $15 / $5 / $0.20 — [OpenAI pricing](https://developers.openai.com/api/docs/pricing) — checked 2026-12-26
 - GPT-6 Luna: input $0.10 / output $0.50 / cache write $0.125 / cache read $0.01; over 272,000 input tokens $0.20 / $0.75 / $0.25 / $0.02 — [OpenAI pricing](https://developers.openai.com/api/docs/pricing) — checked 2026-12-26
 - Batch: 50% of the corresponding rates including eligible cached input and writes. Modelled cache lifetime is 30 minutes and prefix minimum is 1,024 tokens — [pricing](https://developers.openai.com/api/docs/pricing), [cache rules](https://developers.openai.com/api/docs/guides/prompt-caching) — checked 2026-12-26
-- AI intake only: GPT-5.4 mini input $0.75 / output $4.50, using Standard short-context prices and a generous bound for any cache-write overhead — [model and rates](https://developers.openai.com/api/docs/models/gpt-5.4-mini) — checked 2026-12-26
+
+## Cloudflare Workers AI (intake only)
+
+- Llama 3.3 70B Instruct FP8 Fast: 26,668 Neurons per 1M input tokens / 204,805 per 1M output tokens — [Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/) — checked 2026-12-26. The configured Free plan allows 10,000 Neurons per UTC day before rejecting additional requests.
 
 ## Anthropic
 

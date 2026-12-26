@@ -17,14 +17,16 @@ Run `npm ci` and `npm test` at the repo root. Node 24 runs the TypeScript module
 | tests/schema.test.mjs | Rejects extra fields and invented inference keys | Strict shape and unique inference keys |
 | tests/schema.test.mjs | Rejects empty and overflowing workloads | Line limits, context fit and enum hardening |
 | tests/worker.test.mjs | Creates private leads and public snapshots | SQLite, exclusion of PII, social metadata and PNG header |
-| tests/worker.test.mjs | Falls back and rejects large or cross-origin requests | API body cap and graceful no-key mode |
+| tests/worker.test.mjs | Falls back and rejects large or cross-origin requests | API body cap and missing AI-binding fallback |
 | tests/worker.test.mjs | Reserves global daily cap | Pre-exhausted database blocks upstream request |
+| tests/worker.test.mjs | Requests Workers AI JSON mode and validates reviewable output | Schema, generation cap, object and string responses, invalid-response fallback |
 | tests/worker.test.mjs | Enforces contact rate limits | Five writes per IP and duplicate-contact consistency |
+| tests/worker.test.mjs | Sends a single Brevo report email | Verified sender payload, report link and stable idempotency key with a simulated provider |
 
 Worker integration tests use isolated in-memory SQLite with the production migration. They exercise the actual handler with browser-style requests and require no provider credentials.
 
 ## Manual verification
 
-Use the example to produce two report lines, edit the first workload, reload, and confirm the edit survives. Calculate, create the public link, and open it in an incognito window. Check the social-image URL returns a 1,200 × 630 PNG. Try manual entry with the intake key disabled, then enable a test key and check a mixed workload with missing estimates. Use a verified sender and a test address to confirm the email reaches the inbox. Verify hosted Lighthouse separately from local measurements.
+Use the example to produce two report lines, edit the first workload, reload, and confirm the edit survives. Calculate, create the public link, and open it in an incognito window. Check the social-image URL returns a 1,200 × 630 PNG. Try manual entry in the local preview, then check a mixed workload with missing estimates on a deployment with the Workers AI binding. Use a verified sender and a test address to confirm the email reaches the inbox. Verify hosted Lighthouse separately from local measurements.
 
 The temporary deployment passed the anonymous report and PNG checks and saved a synthetic lead in D1. Live intake and inbox delivery remain unverified. See [DEVLOG](DEVLOG.md) for the deployed mobile Lighthouse measurements.

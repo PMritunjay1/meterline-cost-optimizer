@@ -36,7 +36,10 @@ export async function extract(description: string, ai: IntakeBinding) {
     });
     const result = await Promise.race([ai.run(intakeModel, input), deadline]);
     if (!record(result)) return null;
-    const output = result.response;
+    // Native and chat-compatible output formats can both satisfy the same schema.
+    const choice: unknown = Array.isArray(result.choices) ? result.choices[0] : undefined;
+    const message = record(choice) && record(choice.message) ? choice.message : null;
+    const output = result.response ?? message?.content;
     return parseIntake(typeof output === 'string' ? JSON.parse(output) : output);
   } finally {
     clearTimeout(timer);

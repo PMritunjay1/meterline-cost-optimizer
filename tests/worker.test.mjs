@@ -66,13 +66,17 @@ test('reserves the global daily LLM cap before calling a provider', async () => 
 });
 test('requests Workers AI JSON mode and validates reviewable output', async () => {
   const { call, env } = setup();
-  for (const encode of [value => value, JSON.stringify]) {
+  for (const respond of [
+    value => ({ response: value }),
+    value => ({ response: JSON.stringify(value) }),
+    value => ({ choices: [{ message: { content: JSON.stringify(value) } }] }),
+  ]) {
     env.AI = { async run(model, input) {
       assert.equal(model, intakeModel);
       assert.equal(input.response_format.type, 'json_schema');
       assert.equal(input.max_tokens, outputCeiling);
       assert.equal(input.messages[1].role, 'user');
-      return { response: encode({ lines: [{ values: workload, inferred: ['input'] }] }) };
+      return respond({ lines: [{ values: workload, inferred: ['input'] }] });
     } };
     const response = await call('/api/intake', {description:'We run GPT-6.3 Astra for ticket extraction.'});
     assert.equal(response.status, 200);

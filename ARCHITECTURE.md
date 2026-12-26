@@ -6,12 +6,12 @@ flowchart LR
   Browser --> Draft[Local storage]
   Browser -->|Optional description| Edge[Cloudflare Worker]
   Edge -->|Validate and reserve quota| D1[(D1)]
-  Edge -->|Bounded extraction| LLM[OpenAI Responses API]
+  Edge -->|Bounded extraction| LLM[Cloudflare Workers AI]
   LLM -->|Structured fields and inference markers| Edge
   Edge -->|Editable workload| Browser
   Browser -->|Publish validated workload| Edge
   Edge -->|Compute immutable snapshot| D1
-  Edge -->|Email report link on request| Resend
+  Edge -->|Email report link on request| Mail[Resend or Brevo Free]
   Public[Browser or social crawler] --> Edge
   Edge -->|Report HTML, JSON and dynamic PNG| Public
 ```
@@ -30,10 +30,10 @@ A line starts at current standard input and output prices. A full switch must me
 
 ## Abuse and spend
 
-The Worker streams and caps JSON input at 16 KB for intake/reports and 4 KB for leads. Intake text is 3,000 characters max, and the complete encoded request is capped at 16,000 bytes. D1 atomically limits intake to four requests per IP per hour and 80 upstream attempts per UTC day globally. The application reserves an attempt before any upstream call, with no retries, tools or user-selected models. At deployment use a dedicated project key for this worker.
+The Worker streams and caps JSON input at 16 KB for intake/reports and 4 KB for leads. Intake text is 3,000 characters max, and the complete encoded model request is capped at 12,000 bytes. D1 atomically limits intake to four requests per IP per hour and 12 upstream attempts per UTC day globally. The Worker uses a fixed Llama 3.3 model on Workers AI, requests schema-constrained JSON and caps generation at 1,200 tokens. It reserves the attempt first and sends one request without tools or retries.
 
-Using a padded envelope of 40,000 input tokens at $0.75/1M and 2,400 output tokens at $4.50/1M is $0.0408 per call. The padded input allowance is over twice the full request byte cap and includes room for provider framing. Up to 80 requests cost $3.264 per UTC day at that envelope. The current app makes a single standard-tier GPT-5.4 mini call and sets a nine-second upstream deadline. Failed database accounting disables the AI path. Keep the token bounds and model rate in sync when updating the provider. Lead email is limited to five requests per IP per hour and 90 globally per day. Resend deduplicates in-flight and retry email requests by report and address. A saved lead can be retried if delivery fails.
+At 26,668 Neurons per million input tokens and 204,805 per million output tokens, a padded envelope of 16,000 input tokens and 1,200 output tokens consumes at most about 673 Neurons per attempt at the published rates. Twelve attempts reserve an estimated envelope of 8,076 Neurons. This is below the Free account's hard limit of 10,000 Neurons per UTC day. Cloudflare refuses further free requests when account quota is exhausted. The Worker returns to manual input after nine seconds. The provider may finish a timed-out call, so the reservation stays used. Failed database accounting also leaves the manual path available. Lead email is limited to five requests per IP per hour and 90 globally per day. A stable provider idempotency key covers retries within the provider's retention window, and D1 records successful acceptance to avoid repeat delivery thereafter. A saved lead can be retried if delivery fails. [Workers AI pricing and quotas](https://developers.cloudflare.com/workers-ai/platform/pricing/)
 
 ## 10,000 reports per day
 
-Calculating in the browser and serving immutable public snapshots keeps report creation cheap. First instrument Worker latency, quota rejects, D1 reads/writes and email delivery. Put a CDN cache in front of the public report JSON and PNG, then move email to a queue with retries and delivery event reconciliation. Index and archive old reporting records according to an explicit retention policy. Keep the hard AI budget independent of manual volume. At 80 calls per day the manual path will serve almost all of a launch spike. Raise intake throughput only after measuring completion lift, with a cheaper extraction model or a larger authorized budget.
+Calculating in the browser and serving immutable public snapshots keeps report creation cheap. First instrument Worker latency, quota rejects, D1 reads/writes and email delivery. Put a CDN cache in front of the public report JSON and PNG, then move email to a queue with retries and delivery event reconciliation. Index and archive old reporting records according to an explicit retention policy. Keep the hard AI budget independent of manual volume. At 12 calls per day the manual path will serve almost all of a launch spike. Raise intake throughput only after measuring completion lift and confirming the trade-offs of a lower-cost extraction model.

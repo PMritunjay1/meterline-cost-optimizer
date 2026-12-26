@@ -168,6 +168,7 @@ export default {
           try {
             const lines = await extract(description, env.AI);
             if (lines) return json({ lines });
+            console.info('Workers AI intake returned data outside the workload schema');
           } catch (cause) {
             const name = cause instanceof Error ? cause.name : 'UnknownError';
             const message = cause instanceof Error ? cause.message : '';
