@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Estimate LLM API spend, compare model options, and see what batching, caching, and routing could save.">
+<title>Meterline Audit — LLM cost optimizer</title>
+<!-- REPORT_META -->
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="Meterline Audit home"><img src="/mark.svg" width="34" height="34" alt=""><span>meterline<span class="brand-light"> / audit</span></span></a>
+    <nav aria-label="Main navigation"><a href="/#method">Methodology</a><a class="nav-action" href="/#workload">Start an audit <span aria-hidden="true">↗</span></a></nav>
+  </div>
+</header>
+<main id="main">
+  <div id="editor">
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> LLM SPEND AUDIT</p>
+        <h1>Find what your<br class="desktop"> LLM bill can <em>lose.</em></h1>
+        <p class="intro">Compare models, caching, batch pricing, and routing against your real API workload. Get a savings estimate you can review with your team.</p>
+        <div class="hero-actions"><a class="button primary" href="#workload">Audit my workload <span aria-hidden="true">→</span></a><button class="text-button" id="sample" type="button">See a sample report <span aria-hidden="true">↗</span></button></div>
+        <p class="hero-meta">Free to use <span aria-hidden="true">·</span> No login <span aria-hidden="true">·</span> Six API providers</p>
+      </div>
+      <div class="hero-card" aria-label="Illustrative audit for a helpdesk API">
+        <div class="hero-card-top"><span class="sample-label"><span aria-hidden="true"></span> SAMPLE WORKLOAD</span><span>HELPDESK API</span></div>
+        <p class="card-label">Estimated annual savings</p>
+        <p class="card-number" id="sample-savings">—</p>
+        <div class="hero-track" aria-hidden="true"><i></i></div>
+        <div class="hero-card-bottom"><div><span>Current / month</span><strong id="sample-current">—</strong></div><div><span>Optimized / month</span><strong id="sample-target">—</strong></div><strong id="sample-percent" class="percent">—</strong></div>
+      </div>
+    </section>
+    <section class="workspace" id="workload">
+      <div class="wrap">
+        <div class="section-heading"><div><p class="eyebrow"><span></span> WORKLOAD</p><h2>Describe your stack</h2></div><button class="text-button" id="example" type="button">Load example <span aria-hidden="true">↗</span></button></div>
+        <div class="studio">
+          <aside class="intake" aria-labelledby="intake-title">
+            <p class="intake-icon" aria-hidden="true">✦</p>
+            <h3 id="intake-title">Start with plain English</h3>
+            <p>Describe what runs, which model you use, and how often it runs. Review the estimates before calculating.</p>
+            <form id="intake-form">
+              <label for="description">Workload description</label>
+              <textarea id="description" minlength="12" maxlength="3000" required rows="5" placeholder="We run a support bot on Claude Opus, about 40k chats a month, with a long system prompt…"></textarea>
+              <div class="count"><span>Keep sensitive data out</span><span id="count">0 / 3,000</span></div>
+              <button class="button secondary" type="submit">Extract workload <span aria-hidden="true">↗</span></button>
+            </form>
+            <p id="intake-status" class="status" role="status"></p>
+          </aside>
+          <form id="workload-form" class="manual">
+            <div id="lines"></div>
+            <div class="manual-actions"><button id="add" class="button quiet" type="button"><span aria-hidden="true">+</span> Add workload</button><button class="button primary" type="submit">Calculate savings <span aria-hidden="true">→</span></button></div>
+            <p id="workload-status" class="status" role="status"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+  <section id="results" class="results wrap" aria-label="Savings report" hidden></section>
+  <section class="method wrap" id="method">
+    <div><p class="eyebrow"><span></span> METHODOLOGY</p><h2>From list price to a plan</h2><p>We estimate the unoptimized bill, compare quality-matched traffic allocations, apply batch rates, then calculate eligible cache savings.</p></div>
+    <div class="faq">
+      <details><summary>How accurate is this?</summary><p>It’s an estimate from published text-token rates. Use your provider’s billable token averages and confirm savings on a representative sample.</p></details>
+      <details><summary>Is my data stored?</summary><p>Edits stay in your browser. The description goes to the intake provider only if you request extraction. Publishing stores a workload snapshot. Contact details are stored separately when you save by email.</p></details>
+      <details><summary>How are model options ranked?</summary><p>We filter by task tier and token limits, then rank by estimated monthly cost after eligible batch and cache discounts. Test quality on your own prompts before switching.</p></details>
+      <details><summary>Can caching and batch overlap?</summary><p>Only where the pricing model supports stacking. The chart uses each lever’s incremental change from the previous cost.</p></details>
+      <details><summary>Will this change my API billing?</summary><p>The report estimates changes you can test. It never connects to your usage account or changes your models.</p></details>
+    </div>
+  </section>
+</main>
+<footer class="footer"><div class="wrap bar"><a class="brand" href="/"><img src="/mark.svg" width="28" height="28" alt="">meterline<span class="brand-light"> / audit</span></a><span>Built for teams paying for LLM APIs.</span></div></footer>
+</body>
+</html>

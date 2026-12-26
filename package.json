@@ -1,0 +1,22 @@
+{
+  "name": "meterline-cost-optimizer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "npm run build && wrangler dev",
+    "preview": "npm run build && node --env-file-if-exists=.dev.vars scripts/preview.mjs",
+    "deploy": "npm run build && wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests scripts",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.2",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.52.0",
+    "wrangler": "^4.59.1"
+  }
+}

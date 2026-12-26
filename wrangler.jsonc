@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "meterline-token-audit",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-01-15",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/r/*", "/og/*"]
+  },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "meterline-cost-optimizer",
+    "database_id": "00000000-0000-0000-0000-000000000000"
+  }],
+  "triggers": { "crons": ["17 1 * * *"] }
+}

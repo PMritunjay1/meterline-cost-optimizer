@@ -1,0 +1,6 @@
+# Optional: without these keys, the manual calculator and sharing still work.
+# OPENAI_API_KEY=
+# RESEND_API_KEY=
+# RESEND_FROM=Meterline Audit <reports@example.com>
+# Optional: book a call directly instead of capturing a request for follow-up.
+# METERLINE_BOOKING_URL=https://your-booking-page.example/
