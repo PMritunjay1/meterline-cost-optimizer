@@ -2,9 +2,11 @@
 
 Meterline Audit helps engineering leads estimate the API bill across several LLM workloads. It ranks model candidates within task-specific quality floors, shows the effect of batch, cache and routing, and creates a shareable report the team can review together.
 
-[Public calculator preview](https://pmritunjay1.github.io/meterline-cost-optimizer/) · [Demo walkthrough](docs/demo.mp4) · [CI runs](https://github.com/PMritunjay1/meterline-cost-optimizer/actions/workflows/ci.yml)
+[Public calculator preview](https://pmritunjay1.github.io/meterline-cost-optimizer/) · [Temporary Cloudflare deployment](https://meterline-token-audit.stream-dewberry.workers.dev/) · [Demo walkthrough](docs/demo.mp4) · [CI runs](https://github.com/PMritunjay1/meterline-cost-optimizer/actions/workflows/ci.yml)
 
-The GitHub Pages preview runs the manual calculator in the browser. The Cloudflare Worker is required for plain-English intake, public report links and email delivery. A persistent full-instance URL has not been confirmed.
+The GitHub Pages preview runs the manual calculator in the browser. The temporary Cloudflare deployment includes D1-backed leads and public reports and expires unless claimed. Live plain-English intake and transactional email require their respective provider credentials.
+
+Mobile Lighthouse on the temporary deployment reported median scores of 98 Performance, 100 Accessibility and 100 Best Practices across three runs.
 
 ## Screenshots
 

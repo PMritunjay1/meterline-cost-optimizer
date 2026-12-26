@@ -3,13 +3,10 @@ import { audit } from './engine.ts';
 import type { Report } from './engine.ts';
 import { lineKeys, maxLines, parseIntake, parseWorkload, record } from './schema.ts';
 import type { IntakeLine, Line, LineKey } from './schema.ts';
-import { count, escapeHtml, money, reportHtml } from './view.ts';
+import { count, escapeHtml, reportHtml } from './view.ts';
+import { sample } from './sample.ts';
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const sample: Line[] = [
-  { model:'claude-opus-5-6', requests:400_000, input:3800, output:550, task:'chat', quality:'standard', prefix:65, batch:5 },
-  { model:'gpt-6.2-sol', requests:900_000, input:900, output:110, task:'extraction', quality:'budget', prefix:20, batch:100 },
-];
 const emptyLine: Line = { model: 'gpt-6.3-astra', requests: 10000, input: 1200, output: 250,
   task: 'chat', quality: 'standard', prefix: 0, batch: 0 };
 const storageKey = 'meterline.audit.draft.v1';
@@ -208,13 +205,6 @@ async function prepare() {
     return;
   }
 
-  const overview = audit(sample);
-  byId('sample-savings').textContent = money(overview.annual);
-  byId('sample-current').textContent = money(overview.current);
-  byId('sample-target').textContent = money(overview.optimized);
-  const pct = Math.round(100 * overview.savings / overview.current);
-  byId('sample-percent').textContent = '−' + pct + '%';
-  document.querySelector<HTMLElement>('.hero-card')?.style.setProperty('--sample-pct', pct + '%');
   restore();
   renderDrafts();
   byId('sample').addEventListener('click', () => loadSample(true));

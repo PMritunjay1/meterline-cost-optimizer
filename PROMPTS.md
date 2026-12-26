@@ -38,7 +38,7 @@ openai/gpt-oss-20b: GPT-OSS 20B
   "properties": {
     "lines": {
       "type": "array",
-      "minItems": 1,
+      "minItems": 0,
       "maxItems": 8,
       "items": {
         "type": "object",

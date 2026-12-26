@@ -26,3 +26,5 @@ Worker integration tests use isolated in-memory SQLite with the production migra
 ## Manual verification
 
 Use the example to produce two report lines, edit the first workload, reload, and confirm the edit survives. Calculate, create the public link, and open it in an incognito window. Check the social-image URL returns a 1,200 × 630 PNG. Try manual entry with the intake key disabled, then enable a test key and check a mixed workload with missing estimates. Use a verified sender and a test address to confirm the email reaches the inbox. Verify hosted Lighthouse separately from local measurements.
+
+The temporary deployment passed the anonymous report and PNG checks and saved a synthetic lead in D1. Live intake and inbox delivery remain unverified. See [DEVLOG](DEVLOG.md) for the deployed mobile Lighthouse measurements.

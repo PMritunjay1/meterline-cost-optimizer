@@ -55,7 +55,7 @@ export function parseIntake(value: unknown): IntakeLine[] | null {
 
 export const intakeSchema = {
   type: 'object', additionalProperties: false, required: ['lines'], properties: {
-    lines: { type: 'array', minItems: 1, maxItems: maxLines, items: {
+    lines: { type: 'array', minItems: 0, maxItems: maxLines, items: {
       type: 'object', additionalProperties: false, required: ['values', 'inferred'], properties: {
         values: { type: 'object', additionalProperties: false, required: lineKeys, properties: {
           model: { type: 'string', enum: [...modelById.keys()] },
