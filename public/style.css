@@ -21,6 +21,7 @@ nav a:hover,.text-button:hover{text-decoration:underline}
 .nav-action span,.button span,.text-button span{margin-left:5px}
 .skip{position:absolute;top:12px;left:12px;transform:translateY(-160%);background:var(--lime);padding:8px 12px;z-index:1}
 .skip:focus{transform:none}
+.preview-note{margin:0;padding:8px 18px;text-align:center;background:#e6eedc;color:var(--ink);font-size:.85rem}
 .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(24px,5vw,74px);align-items:center;padding-block:78px 76px}
 .eyebrow{color:var(--green);display:flex;align-items:center;gap:9px;font:700 .75rem var(--mono);letter-spacing:.12em;margin:0 0 16px}
 .eyebrow span,.sample-label span{display:inline-block;width:8px;height:8px;border-radius:20px;background:#50965b}

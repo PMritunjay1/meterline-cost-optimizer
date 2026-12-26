@@ -62,7 +62,7 @@ function leadForm(report: Report, booking: string | null) {
     <p id="lead-status" class="status" role="status"></p></form></section>`;
 }
 
-export function reportHtml(report: Report, shared: boolean, booking: string | null) {
+export function reportHtml(report: Report, shared: boolean, booking: string | null, staticPreview = false) {
   const heading = shared ? 'h1' : 'h2';
   const saving = report.annual >= 0;
   const headline = saving ? 'Annual savings' : 'Annual cost increase';
@@ -72,7 +72,7 @@ export function reportHtml(report: Report, shared: boolean, booking: string | nu
   return `<header class="report-head"><div><p class="eyebrow"><span></span> ${shared ? 'SHARED REPORT' : 'AUDIT RESULTS'}</p>
     <${heading} id="report-title" tabindex="-1">Your savings report</${heading}>
     <p>${report.entries.length} workload ${report.entries.length === 1 ? 'line' : 'lines'} · USD · Rates checked ${escapeHtml(report.pricingDate)}</p></div>
-    <div class="report-actions"><button type="button" class="button quiet" id="share">${shared ? 'Copy report link' : 'Create public link'} <span aria-hidden="true">↗</span></button>
+    <div class="report-actions">${staticPreview ? '' : `<button type="button" class="button quiet" id="share">${shared ? 'Copy report link' : 'Create public link'} <span aria-hidden="true">↗</span></button>`}
     ${shared ? '<a href="/#workload" class="button primary">Start my audit →</a>' : '<a class="button quiet" href="#workload">Edit workload</a>'}</div></header>
     <p id="share-status" class="status" role="status"></p>
     <div class="metrics">
@@ -83,8 +83,8 @@ export function reportHtml(report: Report, shared: boolean, booking: string | nu
     <div class="result-grid">
       <section class="result-panel"><h3>What changes the bill</h3><div class="chart" aria-label="Monthly cost reduction by lever">${breakdown(report)}</div>
       <p>Apply model switch or routing first, then batch, then cache. Estimates assume 80% prefix hits when eligible.</p></section>
-      <section class="result-panel"><h3>Meterline committed capacity</h3><p>Illustrative flat 20% off the optimized estimate. It would add ${money(report.commitment)} in monthly savings for an estimated ${money(report.afterCommitment)} total per month.</p><p>${core}</p></section>
+      <section class="result-panel"><h3>Meterline committed capacity</h3><p>Illustrative flat 20% off the optimized estimate. It would add ${money(report.commitment)} in monthly savings for an estimated ${money(report.afterCommitment)} total per month.</p><p>${core}</p>${!staticPreview && report.savings > 1000 ? '<a class="button primary" href="#save">Talk to Meterline →</a>' : ''}</section>
     </div>
     <div class="report-lines">${reportLines(report)}</div>
-    ${leadForm(report, booking)}`;
+    ${staticPreview ? '' : leadForm(report, booking)}`;
 }

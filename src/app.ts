@@ -13,13 +13,15 @@ const sample: Line[] = [
 const emptyLine: Line = { model: 'gpt-6.3-astra', requests: 10000, input: 1200, output: 250,
   task: 'chat', quality: 'standard', prefix: 0, batch: 0 };
 const storageKey = 'meterline.audit.draft.v1';
+const staticPreview = document.querySelector('meta[name=static-preview]') !== null;
 type Draft = { values: Record<LineKey, string>; inferred: LineKey[] };
 const drafting = ({ values, inferred }: IntakeLine): Draft => ({
   values: Object.fromEntries(lineKeys.map(key => [key, String(values[key])])) as Draft['values'], inferred,
 });
 let drafts: Draft[] = [drafting({ values: emptyLine, inferred: [] })];
-let active: { report: Report; url?: string; id?: string; booking: string | null } | null = null;
-let posting: Promise<void> | null = null;
+type ActiveReport = { report: Report; url?: string; id?: string; booking: string | null; publishing?: Promise<void> };
+let active: ActiveReport | null = null;
+let draftRevision = 0;
 let booking: string | null = null;
 
 function restore() {
@@ -91,12 +93,14 @@ function renderDrafts() {
 }
 
 function changed() {
+  draftRevision++;
   persist();
   byId('workload-status').textContent = active && !location.pathname.startsWith('/r/')
     ? 'The report below reflects your previous calculation. Calculate again to include these edits.' : '';
 }
 
 async function api(path: string, data?: unknown) {
+  if (staticPreview) throw new Error('AI intake needs the server deployment. Use the manual fields below.');
   const response = await fetch(path, data === undefined ? undefined : {
     method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data),
   });
@@ -106,18 +110,16 @@ async function api(path: string, data?: unknown) {
 }
 const message = (cause: unknown, fallback: string) => cause instanceof Error && cause.message !== 'Failed to fetch' ? cause.message : fallback;
 
-async function publish() {
-  const current = active;
+async function publish(current: ActiveReport | null) {
   if (!current || current.id) return;
-  if (!posting) {
-    posting = (async () => {
+  if (!current.publishing) {
+    current.publishing = (async () => {
       const data = await api('/api/reports', { lines: current.report.entries.map(entry => entry.line) });
       current.id = data.id;
       current.url = data.url;
-    })().finally(() => { posting = null; });
+    })().finally(() => { delete current.publishing; });
   }
-  await posting;
-  if (!current.id) await publish();
+  await current.publishing;
 }
 
 function linkStatus(el: HTMLElement, message: string, url: string) {
@@ -130,17 +132,18 @@ function linkStatus(el: HTMLElement, message: string, url: string) {
 function renderReport(shared = false) {
   if (!active) return;
   const results = byId('results');
-  results.innerHTML = reportHtml(active.report, shared, active.booking);
+  results.innerHTML = reportHtml(active.report, shared, active.booking, staticPreview);
   results.hidden = false;
   byId('report-title').focus({ preventScroll: true });
   if (!shared) results.scrollIntoView({ block:'start' });
+  if (staticPreview) return;
   byId<HTMLButtonElement>('share').addEventListener('click', async event => {
     const button = event.currentTarget as HTMLButtonElement;
     const status = byId('share-status');
     const current = active;
     button.disabled = true;
     try {
-      await publish();
+      await publish(current);
       const url = current?.url;
       if (!url) return;
       try {
@@ -163,7 +166,7 @@ function renderReport(shared = false) {
     const current = active;
     button.disabled = true;
     try {
-      await publish();
+      await publish(current);
       const data = Object.fromEntries(new FormData(form));
       const result = await api('/api/leads', { ...data, reportId:current?.id, alerts:data.alerts === 'on', call:data.call === 'on' });
       linkStatus(status, result.emailed ? 'Saved. Check your inbox for the report link.' : 'Saved. Email delivery is unavailable. Use your report link.', result.link);
@@ -261,12 +264,17 @@ async function prepare() {
     event.preventDefault();
     const button = (event.currentTarget as HTMLFormElement).querySelector<HTMLButtonElement>('button')!;
     const status = byId('intake-status');
+    const startedAt = draftRevision;
     button.disabled = true;
     status.textContent = 'Reading workload…';
     try {
       const result = await api('/api/intake', { description:description.value });
       const reviewed = parseIntake({ lines: result.lines });
       if (!reviewed) throw new Error('AI returned an invalid workload. Use the manual fields.');
+      if (startedAt !== draftRevision) {
+        status.textContent = 'Your manual edits were kept. Run extraction again to replace them.';
+        return;
+      }
       drafts = reviewed.map(drafting);
       renderDrafts();
       changed();

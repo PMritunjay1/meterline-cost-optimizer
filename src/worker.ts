@@ -57,10 +57,14 @@ async function body(request: Request, maxBytes: number): Promise<unknown> {
 
 async function reserve(env: Env, bucket: string, seconds: number, max: number) {
   const start = Math.floor(Date.now() / 1000 / seconds) * seconds;
-  return Boolean(await env.DB.prepare(
+  const row = await env.DB.prepare(
     'INSERT INTO quotas (bucket, window_start, count) VALUES (?, ?, 1) '
     + 'ON CONFLICT(bucket, window_start) DO UPDATE SET count = count + 1 WHERE count < ? RETURNING count',
-  ).bind(bucket, start, max).first());
+  ).bind(bucket, start, max).first<{ count: number }>();
+  if (seconds === 86400 && row?.count === 1) {
+    await env.DB.prepare('DELETE FROM quotas WHERE window_start < ?').bind(start - 172800).run();
+  }
+  return Boolean(row);
 }
 
 async function ipKey(request: Request) {
@@ -131,7 +135,7 @@ async function lead(request: Request, env: Env, url: URL) {
 }
 
 async function publicPage(url: URL, env: Env, id: string, report: Report | null) {
-  const asset = await env.ASSETS.fetch(new Request(new URL('/index.html', url)));
+  const asset = await env.ASSETS.fetch(new Request(new URL('/', url)));
   if (!asset.ok) return asset;
   const html = await asset.text();
   const title = report ? 'LLM cost report · Meterline Audit' : 'Report unavailable · Meterline Audit';
@@ -177,6 +181,7 @@ export default {
           const lines = parseWorkload(record(data) ? data.lines : null);
           if (!lines) return error('Check the workload values and model limits.');
           if (!await reserve(env, 'reports/' + await ipKey(request), 3600, 20)) return error('Too many shared reports. Try again later.', 429);
+          if (!await reserve(env, 'reports/global', 86400, 15_000)) return error('The daily share limit has been reached. You can still calculate savings.', 429);
           const id = crypto.randomUUID();
           const report = audit(lines);
           await env.DB.prepare('INSERT INTO reports (id,snapshot,created_at) VALUES (?,?,?)')
@@ -205,8 +210,5 @@ export default {
       if (cause instanceof BodyError) return error(cause.message, cause.status);
       return error('The service is temporarily unavailable. Your editor is still available.', 503);
     }
-  },
-  async scheduled(_event: unknown, env: Env) {
-    await env.DB.prepare('DELETE FROM quotas WHERE window_start < ?').bind(Math.floor(Date.now() / 1000) - 172800).run();
   },
 };

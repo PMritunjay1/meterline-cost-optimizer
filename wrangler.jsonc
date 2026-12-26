@@ -10,8 +10,6 @@
   },
   "d1_databases": [{
     "binding": "DB",
-    "database_name": "meterline-cost-optimizer",
-    "database_id": "00000000-0000-0000-0000-000000000000"
-  }],
-  "triggers": { "crons": ["17 1 * * *"] }
+    "database_name": "meterline-cost-optimizer"
+  }]
 }
